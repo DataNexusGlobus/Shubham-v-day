@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Will you be my Valentine? 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --pink:#ff3d7f;--pink2:#ff79a8;--pink3:#ffc2d9;--pink4:#fff0f6;
+      --deep:#c0175a;--text:#6b1a3a;--sub:#b05070;--shadow:rgba(255,61,127,.22);
+    }
+    html,body{width:100%;min-height:100%;overflow-x:hidden;}
+    body{
+      font-family:'Nunito',sans-serif;background:var(--pink4);min-height:100vh;
+      cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 25S2 17 2 9a7 7 0 0114 0 7 7 0 0114 0c0 8-12 16-12 16z' fill='%23ff3d7f' opacity='.9'/%3E%3C/svg%3E") 14 25,auto;
+    }
+
+    /* PAGES */
+    .page{display:none;min-height:100vh;width:100%;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden;}
+    .page.active{display:flex;}
+
+    /* BG */
+    .bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:radial-gradient(ellipse 80% 60% at 20% 10%,#ffd6e8 0%,transparent 60%),
+                 radial-gradient(ellipse 60% 50% at 80% 80%,#ffe4f0 0%,transparent 55%),
+                 radial-gradient(ellipse 70% 40% at 60% 30%,#fff0f6 0%,transparent 50%),#fff5f9;}
+
+    #hearts-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+    /* CARD */
+    .card{
+      position:relative;z-index:2;background:#fff;border-radius:40px;
+      padding:3rem 2.6rem 2.6rem;width:min(420px,92vw);
+      box-shadow:0 2px 0 var(--pink3),0 6px 0 #ffd6e8,0 16px 60px var(--shadow),0 0 0 1.5px #ffeaf2;
+      text-align:center;animation:cardIn .8s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes cardIn{from{transform:translateY(50px) scale(.88);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+    .card::before,.card::after{content:'✦';position:absolute;color:var(--pink3);font-size:1.2rem;animation:twinkle 2.8s ease-in-out infinite alternate;}
+    .card::before{top:20px;left:24px;animation-delay:0s;}
+    .card::after{top:20px;right:24px;animation-delay:1s;}
+    @keyframes twinkle{from{opacity:.3;transform:scale(.7) rotate(-15deg);}to{opacity:1;transform:scale(1.3) rotate(15deg);}}
+
+    /* GIF */
+    .gif-wrap{width:160px;height:160px;border-radius:50%;margin:0 auto 1.4rem;position:relative;}
+    .gif-ring{position:absolute;inset:-9px;border-radius:50%;border:3px dashed var(--pink2);animation:spin 10s linear infinite;}
+    .gif-ring2{position:absolute;inset:-18px;border-radius:50%;border:1.5px dashed var(--pink3);animation:spin 18s linear infinite reverse;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .gif-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--pink3);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+
+    /* TEXT */
+    .main-title{font-family:'Pacifico',cursive;font-size:clamp(1.6rem,5vw,2rem);color:var(--pink);line-height:1.25;margin-bottom:.5rem;animation:popIn .6s cubic-bezier(.34,1.56,.64,1) .35s both;}
+    .subtitle{font-size:.98rem;color:var(--sub);font-weight:700;margin-bottom:1.8rem;min-height:1.4em;transition:all .3s ease;animation:fadeUp .5s ease .6s both;}
+    @keyframes popIn{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+    @keyframes fadeUp{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+    /* BUTTONS */
+    .btn-zone{position:relative;display:flex;align-items:center;justify-content:center;gap:1rem;min-height:64px;animation:fadeUp .5s ease .8s both;}
+    .btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;border:none;border-radius:50px;padding:.72rem 1.8rem;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s;}
+    .btn-yes{background:linear-gradient(135deg,var(--pink),#e8005e);color:#fff;box-shadow:0 6px 24px var(--shadow);position:relative;z-index:2;transform-origin:center;}
+    .btn-yes:hover{transform:scale(1.09) translateY(-2px);box-shadow:0 10px 32px var(--shadow);}
+    .btn-yes:active{transform:scale(.97);}
+    .btn-no{background:var(--pink4);color:var(--sub);border:1.5px solid var(--pink3);position:absolute;z-index:1;}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#fff;color:var(--text);font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:.65rem 1.4rem;border-radius:50px;box-shadow:0 4px 24px var(--shadow);border:1.5px solid var(--pink3);z-index:999;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* MUSIC */
+    #musicBtn{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--pink),#e8005e);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 18px var(--shadow);z-index:10;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+    #musicBtn:hover{transform:scale(1.12) rotate(12deg);}
+    .music-pulse{animation:mpulse 1.4s ease-in-out infinite;}
+    @keyframes mpulse{0%,100%{box-shadow:0 4px 18px var(--shadow);}50%{box-shadow:0 4px 32px rgba(255,61,127,.6);}}
+
+    /* YES PAGE */
+    .yes-card{position:relative;z-index:2;background:#fff;border-radius:40px;padding:3.2rem 2.6rem 2.8rem;width:min(420px,92vw);box-shadow:0 2px 0 var(--pink3),0 6px 0 #ffd6e8,0 16px 60px var(--shadow);text-align:center;animation:cardIn .8s cubic-bezier(.34,1.56,.64,1) both;}
+    .yes-gif-wrap{width:170px;height:170px;border-radius:50%;margin:0 auto 1.4rem;position:relative;}
+    .yes-gif-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--pink2);animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both;}
+    .yes-ring{position:absolute;inset:-8px;border-radius:50%;border:3px dashed var(--pink2);animation:spin 8s linear infinite;}
+    .yes-title{font-family:'Pacifico',cursive;font-size:clamp(1.8rem,6vw,2.3rem);color:var(--pink);line-height:1.2;margin-bottom:.6rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) .2s both;}
+    .yes-sub{font-size:1rem;color:var(--sub);font-weight:700;margin-bottom:.5rem;}
+    .yes-hearts{font-size:1.7rem;letter-spacing:6px;animation:popIn .5s ease .4s both;}
+    .yes-note{font-size:.88rem;color:#c080a0;font-weight:600;margin-top:.8rem;padding:.8rem 1.2rem;background:var(--pink4);border-radius:20px;border:1.5px solid var(--pink3);animation:fadeUp .5s ease .6s both;}
+    .yes-btn-back{margin-top:1.2rem;background:transparent;border:1.5px solid var(--pink3);color:var(--sub);font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;padding:.5rem 1.2rem;border-radius:50px;cursor:pointer;transition:background .2s;}
+    .yes-btn-back:hover{background:var(--pink4);}
+
+    /* CONFETTI */
+    .conf{position:fixed;border-radius:2px;pointer-events:none;z-index:9999;animation:confFall var(--d) var(--e) forwards;}
+    @keyframes confFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}100%{transform:translateY(280px) rotate(800deg) scale(.2);opacity:0;}}
+
+    /* SHAKE */
+    @keyframes shake{0%,100%{transform:translateX(0) rotate(0);}20%{transform:translateX(-8px) rotate(-2deg);}40%{transform:translateX(8px) rotate(2deg);}60%{transform:translateX(-5px) rotate(-1deg);}80%{transform:translateX(5px) rotate(1deg);}}
+    .shake{animation:shake .4s ease;}
+
+    /* SPARKLE */
+    .sparkle{position:fixed;pointer-events:none;z-index:9998;font-size:1.2rem;animation:sparkleAnim .7s ease forwards;}
+    @keyframes sparkleAnim{0%{transform:scale(0) rotate(0);opacity:1;}60%{transform:scale(1.5) rotate(30deg);opacity:1;}100%{transform:scale(0) rotate(60deg);opacity:0;}}
+  </style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<canvas id="hearts-canvas"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page active" id="askPage">
+  <div class="card" id="mainCard">
+    <div class="gif-wrap">
+      <div class="gif-ring2"></div>
+      <div class="gif-ring"></div>
+      <img id="mainGif" src="https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif" alt="cute"/>
+    </div>
+    <h1 class="main-title">Will you be my<br>Valentine? 💕</h1>
+    <p class="subtitle" id="subText">pretty please with sugar on top 🥺✨</p>
+    <div class="btn-zone" id="btnZone">
+      <button class="btn btn-yes" id="yesBtn" onclick="goYes()">Yes! 💖</button>
+      <button class="btn btn-no" id="noBtn">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="yesPage">
+  <div class="yes-card">
+    <div class="yes-gif-wrap">
+      <div class="yes-ring"></div>
+      <img id="yesGif" src="https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif" alt="yay"/>
+    </div>
+    <div class="yes-title">Yayyyy!! 🎊</div>
+    <div class="yes-hearts">💗 💖 💗</div>
+    <p class="yes-sub" style="margin-top:.7rem;">I knew you'd say yes! 🌸</p>
+    <p class="yes-note">You just made me the happiest person ever 🫶<br>Now we're valentines forever and ever! 💕</p>
+    <button class="yes-btn-back" onclick="goBack()">← go back (jk don't)</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button id="musicBtn" title="Toggle music">🎵</button>
+<audio id="bgAudio" loop></audio>
+
+<script>
+/* FALLING HEARTS */
+(function(){
+  const cv=document.getElementById('hearts-canvas'),ctx=cv.getContext('2d');
+  let W,H,ps=[];
+  const ES=['💕','💗','💖','🌸','✨','🩷','💞','🌷','💝'];
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  function spawn(){return{x:Math.random()*W,y:H+20,e:ES[Math.floor(Math.random()*ES.length)],sz:14+Math.random()*18,sp:.6+Math.random()*1.2,dr:(Math.random()-.5)*.6,op:.12+Math.random()*.3,r:Math.random()*Math.PI*2,rs:(Math.random()-.5)*.04};}
+  for(let i=0;i<30;i++){const p=spawn();p.y=Math.random()*H;ps.push(p);}
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    if(Math.random()<.04)ps.push(spawn());
+    ps=ps.filter(p=>p.y>-40);
+    ps.forEach(p=>{p.y-=p.sp;p.x+=p.dr;p.r+=p.rs;ctx.save();ctx.globalAlpha=p.op;ctx.font=p.sz+'px serif';ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillText(p.e,-p.sz/2,-p.sz/2);ctx.restore();});
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* NO BUTTON */
+const noBtn=document.getElementById('noBtn');
+const yesBtn=document.getElementById('yesBtn');
+const btnZone=document.getElementById('btnZone');
+const subText=document.getElementById('subText');
+const mainGif=document.getElementById('mainGif');
+const mainCard=document.getElementById('mainCard');
+let noCount=0,yesBtnScale=1,noBtnScale=1;
+
+const GIFS=[
+  'https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif',
+  'https://media.tenor.com/FWM8BBExLcgAAAAj/surprised-pikachu.gif',
+  'https://media.tenor.com/IdrJdQpPdUsAAAAj/sad-crying.gif',
+  'https://media.tenor.com/pjCFCj_UrwUAAAAj/cute-cry.gif',
+  'https://media.tenor.com/2dG5JCGHxVAAAAAj/cat-kitty.gif',
+  'https://media.tenor.com/X3HZ0GKBaGEAAAAj/baby-cute.gif',
+  'https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif',
+];
+const TOASTS=['😢 that hurt a little...','🥺 are you sureeee??','💔 my heart is breaking rn','😭 please reconsider bestie!!','🫶 i made you cookies tho...','😤 fine… but you\'re so wrong','👀 LAST chance i\'m begging'];
+const SUBS=['pretty please with sugar on top 🥺✨','come on... you know you want to 🥹','i\'ll be your best friend forever 🫶','i\'m literally tearing up rn 😭','pleeeease don\'t do this to me 💔','okay i\'m completely devastated 😔','this is your LAST CHANCE!! 💝'];
+
+function moveNoBtn(){
+  const zw=btnZone.offsetWidth,nw=noBtn.offsetWidth;
+  const x=Math.random()*Math.max(zw-nw,10);
+  const y=-80+Math.random()*160;
+  noBtn.style.left=x+'px';noBtn.style.top=y+'px';noBtn.style.right='auto';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function spawnSparkle(x,y){
+  const s=document.createElement('div');s.className='sparkle';
+  s.textContent=['✨','💫','⭐','🌟'][Math.floor(Math.random()*4)];
+  s.style.left=x+'px';s.style.top=y+'px';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),800);
+}
+
+noBtn.addEventListener('mouseover',function(){
+  noCount++;
+  noBtnScale=Math.max(.38,noBtnScale-.09);
+  noBtn.style.transform=`scale(${noBtnScale})`;
+  noBtn.style.opacity=Math.max(.15,noBtnScale);
+  yesBtnScale=Math.min(2,yesBtnScale+.12);
+  yesBtn.style.transform=`scale(${yesBtnScale})`;
+  yesBtn.style.boxShadow=`0 ${8*yesBtnScale}px ${30*yesBtnScale}px rgba(255,61,127,${Math.min(.7,.3+yesBtnScale*.1)})`;
+  mainGif.style.transform='scale(1.12)';
+  setTimeout(()=>{mainGif.src=GIFS[Math.min(noCount,GIFS.length-1)];mainGif.style.transform='scale(1)';},180);
+  subText.textContent=SUBS[Math.min(noCount-1,SUBS.length-1)];
+  showToast(TOASTS[Math.min(noCount-1,TOASTS.length-1)]);
+  mainCard.classList.remove('shake');void mainCard.offsetWidth;mainCard.classList.add('shake');
+  mainCard.addEventListener('animationend',()=>mainCard.classList.remove('shake'),{once:true});
+  const r=noBtn.getBoundingClientRect();
+  for(let i=0;i<3;i++)setTimeout(()=>spawnSparkle(r.left+Math.random()*r.width,r.top+Math.random()*r.height),i*80);
+  moveNoBtn();
+  if(noCount>=7){noBtn.style.opacity='0';noBtn.style.pointerEvents='none';showToast('😤 the button gave up on you lol');}
+});
+noBtn.addEventListener('click',moveNoBtn);
+window.addEventListener('load',()=>setTimeout(moveNoBtn,150));
+
+/* YES */
+function goYes(){
+  spawnConfetti();
+  setTimeout(()=>{
+    document.getElementById('askPage').classList.remove('active');
+    document.getElementById('yesPage').classList.add('active');
+    spawnConfetti();setTimeout(spawnConfetti,400);
+  },280);
+}
+function goBack(){
+  document.getElementById('yesPage').classList.remove('active');
+  document.getElementById('askPage').classList.add('active');
+}
+
+/* CONFETTI */
+function spawnConfetti(){
+  const C=['#ff3d7f','#ff79a8','#ffd700','#b4f8a4','#87d7ff','#e084ff','#ff6fa3','#fff','#ffb3cc'];
+  const E=['ease','ease-in-out','cubic-bezier(.2,1,.6,1)'];
+  for(let i=0;i<65;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');c.className='conf';
+      c.style.setProperty('--d',(0.8+Math.random()*1.8)+'s');
+      c.style.setProperty('--e',E[Math.floor(Math.random()*E.length)]);
+      c.style.background=C[Math.floor(Math.random()*C.length)];
+      c.style.left=(8+Math.random()*84)+'vw';c.style.top='25vh';
+      c.style.borderRadius=Math.random()>.5?'50%':'2px';
+      const s=(6+Math.random()*9)+'px';c.style.width=s;c.style.height=s;
+      document.body.appendChild(c);setTimeout(()=>c.remove(),3200);
+    },i*25);
+  }
+}
+
+/* MUSIC */
+const musicBtn=document.getElementById('musicBtn');
+const audio=document.getElementById('bgAudio');
+let playing=false;
+const TRACKS=['https://assets.mixkit.co/music/preview/mixkit-love-is-in-the-air-132.mp3','https://www.bensound.com/bensound-music/bensound-cute.mp3'];
+let ti=0;
+function loadTrack(){if(ti<TRACKS.length){audio.src=TRACKS[ti++];}}
+audio.addEventListener('error',loadTrack);
+loadTrack();
+musicBtn.addEventListener('click',()=>{
+  if(playing){audio.pause();musicBtn.textContent='🎵';musicBtn.classList.remove('music-pulse');}
+  else{audio.play().catch(()=>showToast('🎵 Tap again to play music!'));musicBtn.textContent='🔊';musicBtn.classList.add('music-pulse');}
+  playing=!playing;
+});
+</script>
+</body>
+</html>
